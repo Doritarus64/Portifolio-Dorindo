@@ -189,41 +189,23 @@
           </div>
         </dl>
 
-        <div class="border notebook-rule bg-paperAlt/50">
-          <div class="px-4 py-2.5 border-b notebook-rule bg-paperAlt/90 text-xs text-muted flex flex-wrap items-center justify-between gap-2">
-            <span><strong class="text-ink font-medium">Como ler esta demo:</strong> use os controles da moldura para alternar entre <strong>Gestor</strong> (leitura) e <strong>Setor</strong> (edição simulada local).</span>
-            <span class="font-mono text-[11px]">Em Início + Entrevista = etapas ativas</span>
-          </div>
-
-          <div class="px-4 py-2.5 border-b notebook-rule bg-paper text-xs font-mono text-muted flex flex-wrap items-center justify-between gap-2">
-            <span>DEMO · PORTAL ISOLADO VIA IFRAME</span>
-            <span>Sem duplicação de KPIs ou gráficos do caderno</span>
-          </div>
-
-          <!-- Portal embutido isolado via iframe -->
-          <div class="px-4 sm:px-5 pb-5">
-            <div class="border notebook-rule bg-paper">
-              <div class="px-4 py-2.5 border-b notebook-rule bg-paperAlt/70 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                <div>
-                  <strong class="text-ink">Aplicação embutida (iframe isolado):</strong>
-                  <span class="text-muted">unidades fictícias (Norte, Sul, Leste, Oeste, Projetos e Matriz) para demonstração do fluxo completo.</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button type="button" id="btnFrameGestor" class="px-2.5 py-1 border border-ink bg-ink text-paper">Abrir leitura (?perfil=gestor)</button>
-                  <button type="button" id="btnFrameSetor" class="px-2.5 py-1 border notebook-rule bg-paper text-ink hover:border-rust">Abrir setor</button>
-                  <a id="linkFrameDirect" href="portal-demo.html?perfil=gestor" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 text-rust">Abrir em aba</a>
-                </div>
-              </div>
-              <iframe
-                id="portalIframe"
-                src="portal-demo.html?perfil=gestor"
-                title="Demonstração interativa do Portal de Vagas em Aberto"
-                sandbox="allow-scripts allow-same-origin"
-                loading="lazy"
-                class="w-full h-[640px] block bg-zinc-100"
-              ></iframe>
+        <div class="border notebook-rule bg-paper">
+          <div class="px-4 py-2.5 border-b notebook-rule bg-paperAlt/70 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <strong class="text-ink">Portal de Vagas Exemplo:</strong>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnFrameGestor" class="px-2.5 py-1 border border-ink bg-ink text-paper">Gestor</button>
+              <button type="button" id="btnFrameSetor" class="px-2.5 py-1 border notebook-rule bg-paper text-ink hover:border-rust">Setor</button>
+              <a id="linkFrameDirect" href="portal-demo.html?perfil=gestor" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 text-rust">Abrir em aba</a>
             </div>
           </div>
+          <iframe
+            id="portalIframe"
+            src="portal-demo.html?perfil=gestor"
+            title="Demonstração interativa do Portal de Vagas em Aberto"
+            sandbox="allow-scripts allow-same-origin"
+            loading="lazy"
+            class="w-full h-[640px] block bg-zinc-100"
+          ></iframe>
         </div>
       </section>
 
@@ -589,30 +571,6 @@
         });
       }
 
-      // Controles do iframe isolado (Case 01)
-      const portalIframe = document.getElementById('portalIframe');
-      const btnFrameGestor = document.getElementById('btnFrameGestor');
-      const btnFrameSetor = document.getElementById('btnFrameSetor');
-      const linkFrameDirect = document.getElementById('linkFrameDirect');
-
-      function setFramePerfil(perfil) {
-        const url = `portal-demo.html?perfil=${perfil}`;
-        if (portalIframe) portalIframe.src = url;
-        if (linkFrameDirect) linkFrameDirect.href = url;
-        if (btnFrameGestor && btnFrameSetor) {
-          const isGestor = perfil === 'gestor';
-          btnFrameGestor.className = isGestor
-            ? 'px-2.5 py-1 border border-ink bg-ink text-paper'
-            : 'px-2.5 py-1 border notebook-rule bg-paper text-ink hover:border-rust';
-          btnFrameSetor.className = !isGestor
-            ? 'px-2.5 py-1 border border-ink bg-ink text-paper'
-            : 'px-2.5 py-1 border notebook-rule bg-paper text-ink hover:border-rust';
-        }
-      }
-
-      if (btnFrameGestor) btnFrameGestor.addEventListener('click', () => setFramePerfil('gestor'));
-      if (btnFrameSetor) btnFrameSetor.addEventListener('click', () => setFramePerfil('setor'));
-
       function initCharts() {
         if (typeof Chart === 'undefined') return;
         const ruleColor = '#D4CFC3', inkColor = '#18181B', rustColor = '#A83F26', mutedColor = '#A1A1AA';
@@ -640,6 +598,7 @@
             }
           });
         }
+
       }
 
       if (document.readyState === 'loading') {
@@ -668,11 +627,3 @@
   </script>
 </body>
 </html>
-''')
-
-# Verify the file exists and check iframe controls
-with open("index-v3.html", "r", encoding="utf-8") as f:
-    content = f.read()
-assert "btnFrameGestor" in content and "portalIframe" in content
-assert "portalCanvas" not in content
-print("Ready:", filename, "size:", len(content))
