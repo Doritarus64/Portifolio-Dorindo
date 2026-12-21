@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal Demo — Acompanhamento de Vagas em Aberto</title>
+
+    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=GZswZ4eDaVAf6GwVIu3HZjTMw86_R-b9t4-l6CYLHQ2FqLgtklA_UlIzZ8vpD5z-qrXD_aQT9bGdnxnrjs_p8p0-D6dgep7cAomecRHwVowM7qODh8E5Qf0boQFBBnxkp5160qTJ5wtPMZToQgylcIAMYrWpSFNO4dUSVJ3uA6fMG2FAQcoLPZVbuJE2KxmH1rMO62N0aKXtWWiUiekPUU30Vl3lAsnblkZDtn7z0L1fBqo4PwZ-LiQ0lBpqtHKS3QZfnMd51ZWKEj5YXddr48xJCAZ5cDZy3YvoJtrfhonD1MZvkje8xC_-I8ukRfuG4FVW8MYIjJXhrCsHWMihmg" charset="UTF-8"></script><script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .drop-active {
+            border-color: #2563eb !important;
+            background-color: #eff6ff !important;
+        }
+    </style>
+</head>
+<body class="bg-zinc-100 dark:bg-zinc-950 text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors">
+
+    <div id="dropOverlay" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs hidden items-center justify-center p-6 pointer-events-none">
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-8 max-w-md w-full text-center shadow-2xl border-2 border-dashed border-brand-500">
+            <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-4">
+                <i class="ph-duotone ph-file-xls text-4xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white">Solte a planilha de demonstração aqui</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">
+                Aceita arquivos <strong>.xls</strong>, <strong>.xlsx</strong> ou <strong>.csv</strong> processados localmente no navegador.
+            </p>
+        </div>
+    </div>
+
+    <header class="bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 sticky top-0 z-30 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="logoMarcaContainer" class="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-200 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center shrink-0">
+                        <i class="ph-bold ph-briefcase text-xl" aria-hidden="true"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                                Vagas em Aberto • Demo
+                            </h1>
+                            <span id="badgeFonteDados" title="Base fictícia de demonstração" aria-label="Base fictícia de demonstração" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                                <i class="ph-bold ph-database text-xs" aria-hidden="true"></i>
+                            </span>
+                            <span id="syncStatus" title="Execução 100% local, sem rede externa" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                                <span>Modo local (demo)</span>
+                            </span>
+                        </div>
+                        <p id="dataAtualizacaoTexto" class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                            Dados fictícios de demonstração • Caso de teste de limpeza de rótulo em 100102 • Importação local (.xls, .xlsx, .csv)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
+                    <input type="file" id="fileInput" accept=".xls,.xlsx,.csv" class="hidden" />
+                    <button
+                        id="btnImportar"
+                        type="button"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-xs transition cursor-pointer whitespace-nowrap"
+                    >
+                        <i class="ph-bold ph-upload-simple text-base"></i>
+                        Importar Planilha
+                    </button>
+
+                    <button
+                        id="btnToggleTheme"
+                        type="button"
+                        role="switch"
+                        aria-checked="false"
+                        aria-label="Alternar entre modo claro e escuro"
+                        title="Alternar modo claro / escuro"
+                        class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200 border border-zinc-300 dark:border-zinc-700 transition cursor-pointer whitespace-nowrap"
+                    >
+                        <i id="themeIcon" class="ph-bold ph-moon text-base text-slate-600"></i>
+                        <span id="themeLabel">Escuro</span>
+                        <span id="themeTrack" class="relative inline-flex h-5 w-9 shrink-0 rounded-full bg-zinc-300 dark:bg-zinc-600 transition-colors">
+                            <span id="themeThumb" class="inline-block h-4 w-4 translate-x-0.5 dark:translate-x-4 translate-y-0.5 rounded-full bg-white shadow-xs transition-transform"></span>
+                        </span>
+                    </button>
+
+                    <button
+                        id="btnResetPadrao"
+                        type="button"
+                        data-confirm-reset="false"
+                        aria-label="Restaurar dados de demonstração"
+                        title="Restaurar dados de demonstração e limpar ajustes locais"
+                        class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-slate-600 dark:text-slate-300 border border-zinc-300 dark:border-zinc-700 transition cursor-pointer shrink-0"
+                    >
+                        <i id="iconResetPadrao" class="ph ph-arrow-counter-clockwise text-base" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-1 pb-3 border-t border-zinc-200/80 dark:border-zinc-800">
+                <div class="flex items-center gap-1.5">
+                    <button
+                        id="btnScrollTabsLeft"
+                        type="button"
+                        title="Rolar unidades para a esquerda"
+                        aria-label="Rolar unidades para a esquerda"
+                        class="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-slate-600 dark:text-slate-300 border border-zinc-200 dark:border-zinc-700 shrink-0 transition cursor-pointer"
+                    >
+                        <i class="ph-bold ph-caret-left text-sm"></i>
+                    </button>
+
+                    <nav
+                        id="tabsContainer"
+                        aria-label="Abas por Unidade"
+                        class="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar select-none cursor-grab active:cursor-grabbing"
+                    ></nav>
+
+                    <button
+                        id="btnScrollTabsRight"
+                        type="button"
+                        title="Rolar unidades para a direita"
+                        aria-label="Rolar unidades para a direita"
+                        class="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-slate-600 dark:text-slate-300 border border-zinc-200 dark:border-zinc-700 shrink-0 transition cursor-pointer"
+                    >
+                        <i class="ph-bold ph-caret-right text-sm"></i>
+                    </button>
+
+                    <button
+                        id="btnToggleAllTabs"
+                        type="button"
+                        title="Alternar entre barra arrastável ou exibir todas as unidades"
+                        aria-pressed="false"
+                        class="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200 border border-zinc-200 dark:border-zinc-700 shrink-0 transition cursor-pointer whitespace-nowrap"
+                    >
+                        <i id="iconToggleAllTabs" class="ph-bold ph-squares-four text-sm"></i>
+                        <span id="labelToggleAllTabs">Ver todos</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <div id="statusBanner" class="hidden rounded-xl p-4 border text-sm flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+                <i id="statusBannerIcon" class="ph-fill ph-info text-lg mt-0.5 shrink-0"></i>
+                <div id="statusBannerText"></div>
+            </div>
+            <button id="btnFecharBanner" type="button" class="text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Fechar aviso">
+                <i class="ph ph-x text-base"></i>
+            </button>
+        </div>
+
+        <section id="debugPanel" class="hidden bg-slate-950 text-slate-100 rounded-2xl border border-slate-800 shadow-lg overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <h2 class="text-sm font-bold tracking-wide text-white">Debug Local do Portal (Demo)</h2>
+                    <span id="debugResumoStats" class="text-xs text-slate-400 font-mono">0 eventos • 0 erros</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="debugLevelFilter" aria-label="Filtrar nível de log" class="bg-slate-800 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 border border-slate-700 focus:outline-none">
+                        <option value="ALL">Todos os níveis</option>
+                        <option value="INFO">INFO</option>
+                        <option value="WARN">WARN</option>
+                        <option value="ERROR">ERROR</option>
+                    </select>
+                    <button id="btnCopiarDebug" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+                        Copiar logs
+                    </button>
+                    <button id="btnLimparDebug" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-800/60 cursor-pointer">
+                        Limpar logs
+                    </button>
+                    <button id="btnOcultarDebug" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer">
+                        Ocultar
+                    </button>
+                </div>
+            </div>
+            <div id="debugLogList" class="max-h-64 overflow-y-auto divide-y divide-slate-800/80 font-mono text-xs p-2"></div>
+        </section>
+
+        <section aria-label="Indicadores Principais" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-xs hover:shadow-md transition">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Vagas em Aberto</p>
+                        <h2 id="kpiTotalVagas" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">0</h2>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                        <i class="ph-fill ph-users-three text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs">
+                    <span class="text-slate-500 dark:text-slate-400">Requisições ativas:</span>
+                    <span id="kpiTotalRequisicoes" class="font-semibold text-slate-700 dark:text-slate-200">0 requisições</span>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-xs hover:shadow-md transition">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Em Divulgação</p>
+                        <h2 id="kpiEtapaDivulgacao" class="text-3xl font-extrabold text-sky-700 dark:text-sky-400 mt-1.5">0</h2>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                        <i class="ph-fill ph-megaphone text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
+                    <span class="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 font-medium">
+                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        Em Início: <strong id="kpiEtapaInicio">0</strong>
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-violet-700 dark:text-violet-400 font-medium">
+                        <span class="w-2 h-2 rounded-full bg-violet-500"></span>
+                        Entrevista RH: <strong id="kpiEtapaRH">0</strong>
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        Entrevista Gestão: <strong id="kpiEtapaGestao">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-xs hover:shadow-md transition">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Média de Dias em Aberto</p>
+                        <h2 id="kpiMediaDias" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">0d</h2>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i class="ph-fill ph-clock-countdown text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs">
+                    <span class="text-slate-500 dark:text-slate-400">Vagas críticas (&gt; 30 dias):</span>
+                    <span id="kpiVagasCriticas" class="font-bold text-rose-600 dark:text-rose-400">0 vagas</span>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-xs hover:shadow-md transition">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Currículos Captados</p>
+                        <h2 id="kpiTotalCurriculos" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">0</h2>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <i class="ph-fill ph-file-text text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs">
+                    <span class="text-slate-500 dark:text-slate-400">Entrevistas registradas:</span>
+                    <span id="kpiTotalEntrevistas" class="font-semibold text-indigo-600 dark:text-indigo-400">0</span>
+                </div>
+            </div>
+        </section>
+
+        <section aria-label="Gráficos Analíticos" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-xs lg:col-span-1 flex flex-col">
+                <div class="mb-3">
+                    <h3 id="tituloGrafico1" class="text-sm font-bold text-slate-900 dark:text-white">Vagas por Unidade</h3>
+                    <p id="subtituloGrafico1" class="text-xs text-slate-500 dark:text-slate-400">Distribuição do volume de posições abertas (unidades fictícias)</p>
+                </div>
+                <div class="relative flex-1 min-h-[240px]">
+                    <canvas id="chartUnidades"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-xs lg:col-span-1 flex flex-col">
+                <div class="mb-3">
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Vagas por Etapa Operacional</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Em Início, Em Divulgação, Entrevista com RH e Entrevista com Gestão</p>
+                </div>
+                <div class="relative flex-1 min-h-[240px]">
+                    <canvas id="chartEtapas"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-xs lg:col-span-1 flex flex-col">
+                <div class="mb-3">
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Vagas por Tipo de Seleção</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Recrutamento Externo, Interno ou Indiferente</p>
+                </div>
+                <div class="relative flex-1 min-h-[240px]">
+                    <canvas id="chartTipo"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section aria-label="Listagem Detalhada de Vagas" class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xs overflow-hidden">
+            <div class="p-5 border-b border-zinc-200 dark:border-zinc-800 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Detalhamento das Vagas</h3>
+                        <p id="subtituloTabelaVagas" class="text-xs text-slate-500 dark:text-slate-400">
+                            Altere a etapa operacional diretamente na linha da vaga para simular o fluxo local.
+                        </p>
+                    </div>
+                    <div class="text-xs font-medium text-slate-600 dark:text-slate-300 bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 rounded-lg self-start md:self-auto">
+                        Exibindo <strong id="contadorFiltrado" class="text-slate-900 dark:text-white">0</strong> requisições (<strong id="vagasFiltradas" class="text-brand-600 dark:text-blue-400">0</strong> vagas)
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div class="lg:col-span-2 relative">
+                        <i class="ph ph-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-base"></i>
+                        <input
+                            id="filtroBusca"
+                            type="text"
+                            placeholder="Buscar por cargo, #req, área ou solicitante..."
+                            class="w-full pl-10 pr-3.5 py-2 text-sm rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                        />
+                    </div>
+
+                    <select id="filtroEtapa" class="px-3 py-2 text-sm rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                        <option value="ALL">Todas as etapas (4)</option>
+                        <option value="Em Início">Em Início</option>
+                        <option value="Em Divulgação">Em Divulgação</option>
+                        <option value="Entrevista com RH">Entrevista com RH</option>
+                        <option value="Entrevista com Gestão">Entrevista com Gestão</option>
+                        <option value="Aguardando aprovação">Aguardando aprovação</option>
+                    </select>
+
+                    <select id="filtroTipo" class="px-3 py-2 text-sm rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                        <option value="ALL">Todos os tipos</option>
+                        <option value="Externo">Externo</option>
+                        <option value="Interno">Interno</option>
+                        <option value="Indiferente">Indiferente</option>
+                    </select>
+
+                    <select id="filtroUrgencia" class="px-3 py-2 text-sm rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                        <option value="ALL">Qualquer tempo em aberto</option>
+                        <option value="CRITICO">Críticas (&gt; 30 dias)</option>
+                        <option value="ATENCAO">Atenção (15 a 30 dias)</option>
+                        <option value="NO_PRAZO">Recentes (&lt; 15 dias)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-zinc-100/90 dark:bg-zinc-800/80 border-b border-zinc-200 dark:border-zinc-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <th class="py-3 px-4">Req / Unidade</th>
+                            <th class="py-3 px-4">Cargo e Área</th>
+                            <th class="py-3 px-4">Etapa Atual</th>
+                            <th class="py-3 px-4">Solicitante / Motivo</th>
+                            <th class="py-3 px-4 text-center">Vagas</th>
+                            <th class="py-3 px-4 text-center">Dias</th>
+                            <th class="py-3 px-4 text-center">Currículos</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaVagasBody" class="divide-y divide-zinc-200/70 dark:divide-zinc-800 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-white dark:bg-zinc-900 border-t border-zinc-200 dark:border-zinc-800 py-4 mt-8 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span><strong>Portal Demo</strong> • Versão limpa sem dados reais ou integração externa</span>
+            <span id="rodapeModoAcesso">Armazenamento local ativo • Suporte a ?perfil=gestor</span>
+        </div>
+    </footer>
+
+    <script>
+        const TABS_CONFIG = [
+            { id: 'ALL', label: 'Visão Geral', short: 'Todos' },
+            { id: 'NORTE', label: 'Unidade Norte', short: 'Norte' },
+            { id: 'SUL', label: 'Unidade Sul', short: 'Sul' },
+            { id: 'LESTE', label: 'Unidade Leste', short: 'Leste' },
+            { id: 'OESTE', label: 'Unidade Oeste', short: 'Oeste' },
+            { id: 'PROJETOS', label: 'Projetos Especiais', short: 'Projetos' },
+            { id: 'MATRIZ', label: 'Matriz', short: 'Matriz' }
+        ];
+
+        const ETAPAS_OPERACIONAIS = [
+            'Em Início',
+            'Em Divulgação',
+            'Entrevista com RH',
+            'Entrevista com Gestão'
+        ];
+
+        const STORAGE_ETAPAS_KEY = 'demo_vagas_etapas_v1';
+        const STORAGE_CARGOS_LIMPOS_KEY = 'demo_vagas_cargos_limpos_v1';
+        const STORAGE_THEME_KEY = 'demo_vagas_theme_v1';
+        const STORAGE_REPORT_KEY = 'demo_vagas_relatorio_v1';
+        const MAX_DEBUG_LOGS = 200;
+
+        const DEMO_RAW_RECORDS = [
+            { reqId: '100101', unidadeRaw: 'UNIDADE NORTE', setor: 'Operações - Unidade Norte', cargo: 'ANALISTA DE OPERACOES PLENO', statusSistema: 'INICIADO', solicitante: 'Coordenação Norte', motivo: 'Aumento de Quadro', diasAberto: 38, curriculos: 24, entrevistas: 2, tipo: 'Externo', qtdeVagas: 2 },
+            { reqId: '100102', unidadeRaw: 'UNIDADE NORTE', setor: 'Atendimento - Unidade Norte', cargo: 'ESPECIALISTA DE ATENDIMENTO (Candidato Exemplo)', statusSistema: 'APROVADO', solicitante: 'Gestão Norte', motivo: 'Substituição', diasAberto: 12, curriculos: 9, entrevistas: 0, tipo: 'Interno', qtdeVagas: 1 },
+            { reqId: '100201', unidadeRaw: 'UNIDADE SUL', setor: 'Central - Unidade Sul', cargo: 'ASSISTENTE ADMINISTRATIVO', statusSistema: 'INICIADO', solicitante: 'Coordenação Sul', motivo: 'Aumento de Quadro', diasAberto: 19, curriculos: 31, entrevistas: 1, tipo: 'Indiferente', qtdeVagas: 2 },
+            { reqId: '100202', unidadeRaw: 'UNIDADE SUL', setor: 'Qualidade - Unidade Sul', cargo: 'COORDENADOR DE QUALIDADE', statusSistema: 'AGUARDANDO', solicitante: 'Diretoria Sul', motivo: 'Substituição', diasAberto: 0, dataAbertura: '2026-12-05', curriculos: 0, entrevistas: 0, tipo: 'Interno', qtdeVagas: 1 },
+            { reqId: '100301', unidadeRaw: 'UNIDADE LESTE', setor: 'Suporte - Unidade Leste', cargo: 'ANALISTA DE SUPORTE JR', statusSistema: 'INICIADO', solicitante: 'Coordenação Leste', motivo: 'Aumento de Quadro', diasAberto: 7, curriculos: 14, entrevistas: 0, tipo: 'Externo', qtdeVagas: 1 },
+            { reqId: '100401', unidadeRaw: 'UNIDADE OESTE', setor: 'Logística - Unidade Oeste', cargo: 'SUPERVISOR DE LOGISTICA', statusSistema: 'APROVADO', solicitante: 'Gestão Oeste', motivo: 'Substituição', diasAberto: 27, curriculos: 18, entrevistas: 3, tipo: 'Interno', qtdeVagas: 1 },
+            { reqId: '100501', unidadeRaw: 'PROJETOS ESPECIAIS', setor: 'Implantação - Projetos', cargo: 'ENGENHEIRO DE PROCESSOS', statusSistema: 'INICIADO', solicitante: 'Gerência de Projetos', motivo: 'Aumento de Quadro', diasAberto: 15, curriculos: 11, entrevistas: 1, tipo: 'Externo', qtdeVagas: 2 },
+            { reqId: '100601', unidadeRaw: 'MATRIZ', setor: 'Financeiro - Matriz', cargo: 'ANALISTA FINANCEIRO I', statusSistema: 'APROVADO', solicitante: 'Controladoria', motivo: 'Substituição', diasAberto: 4, curriculos: 6, entrevistas: 0, tipo: 'Indiferente', qtdeVagas: 1 }
+        ];
+
+        const state = {
+            records: [],
+            activeTab: 'ALL',
+            accessProfile: 'setor',
+            lockedContract: null,
+            isReadOnlyView: false,
+            filters: { busca: '', etapa: 'ALL', tipo: 'ALL', urgencia: 'ALL' },
+            manualStages: {},
+            clearedCandidates: {},
+            rawSnapshot: DEMO_RAW_RECORDS,
+            tabsExpanded: false,
+            debugLogs: [],
+            debugFilterLevel: 'ALL',
+            storageAvailable: true
+        };
+
+        let chartUnidadesInstance = null;
+        let chartEtapasInstance = null;
+        let chartTipoInstance = null;
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function normalizeText(value) {
+            return String(value ?? '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toUpperCase()
+                .trim();
+        }
+
+        function recordDebug(level, category, message, detail = null) {
+            const entry = {
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                timestamp: new Date().toLocaleTimeString('pt-BR', { hour12: false }),
+                level,
+                category,
+                message,
+                detail: detail ? (typeof detail === 'string' ? detail : JSON.stringify(detail)) : null
+            };
+            state.debugLogs.unshift(entry);
+            if (state.debugLogs.length > MAX_DEBUG_LOGS) state.debugLogs.length = MAX_DEBUG_LOGS;
+            renderDebugUI();
+        }
+
+        function toggleDebugPanel(forceState = null) {
+            const panel = document.getElementById('debugPanel');
+            if (!panel) return;
+            const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !shouldShow);
+            if (shouldShow) renderDebugUI();
+        }
+
+        function renderDebugUI() {
+            const panel = document.getElementById('debugPanel');
+            const listEl = document.getElementById('debugLogList');
+            const statsEl = document.getElementById('debugResumoStats');
+            if (!panel || !listEl || !statsEl) return;
+
+            const errorCount = state.debugLogs.filter((l) => l.level === 'ERROR').length;
+            const warnCount = state.debugLogs.filter((l) => l.level === 'WARN').length;
+            statsEl.textContent = `${state.debugLogs.length} eventos • ${errorCount} erros • ${warnCount} avisos`;
+            if (panel.classList.contains('hidden')) return;
+
+            const filtered = state.debugFilterLevel === 'ALL'
+                ? state.debugLogs
+                : state.debugLogs.filter((l) => l.level === state.debugFilterLevel);
+
+            if (!filtered.length) {
+                listEl.innerHTML = `<div class="py-6 text-center text-slate-500">Nenhum evento registrado para este filtro.</div>`;
+                return;
+            }
+
+            const badgeMap = {
+                INFO: 'bg-sky-950 text-sky-300 border-sky-800',
+                WARN: 'bg-amber-950 text-amber-300 border-amber-800',
+                ERROR: 'bg-rose-950 text-rose-300 border-rose-800'
+            };
+
+            listEl.innerHTML = filtered.map((item) => `
+                <div class="py-2 px-2.5 flex flex-col gap-1 hover:bg-slate-900/60 rounded-lg">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-slate-500">${escapeHtml(item.timestamp)}</span>
+                        <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${badgeMap[item.level] || badgeMap.INFO}">${escapeHtml(item.level)}</span>
+                        <span class="text-emerald-400 font-semibold">[${escapeHtml(item.category)}]</span>
+                        <span class="text-slate-200">${escapeHtml(item.message)}</span>
+                    </div>
+                    ${item.detail ? `<div class="text-[11px] text-slate-400 pl-16 break-all">${escapeHtml(item.detail)}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function parseDateCell(value) {
+            const build = (y, m, d) => {
+                if (y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return '';
+                const dt = new Date(Date.UTC(y, m - 1, d));
+                if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return '';
+                return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            };
+            if (value instanceof Date && !Number.isNaN(value.getTime())) {
+                return build(value.getFullYear(), value.getMonth() + 1, value.getDate());
+            }
+            if (typeof value === 'number' && value >= 30000 && value <= 80000) {
+                const dt = new Date(Date.UTC(1899, 11, 30) + Math.floor(value) * 86400000);
+                return build(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+            }
+            const str = String(value ?? '').trim();
+            if (!str) return '';
+            let m = str.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})(?:\D.*)?$/);
+            if (m) return build(m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]), Number(m[2]), Number(m[1]));
+            m = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:\D.*)?$/);
+            if (m) return build(Number(m[1]), Number(m[2]), Number(m[3]));
+            return '';
+        }
+
+        function calcDiasDesde(isoDate) {
+            const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!m) return null;
+            const now = new Date();
+            const hoje = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+            const abertura = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+            return Math.max(0, Math.round((hoje - abertura) / 86400000));
+        }
+
+        function classifyUnidade(unidadeRaw, setorRaw) {
+            const combined = `${normalizeText(unidadeRaw)} ${normalizeText(setorRaw)}`;
+            if (combined.includes('PROJETO')) return 'PROJETOS';
+            if (combined.includes('NORTE')) return 'NORTE';
+            if (combined.includes('SUL')) return 'SUL';
+            if (combined.includes('LESTE')) return 'LESTE';
+            if (combined.includes('OESTE')) return 'OESTE';
+            return 'MATRIZ';
+        }
+
+        function isAguardandoAprovacao(statusSistema) {
+            return normalizeText(statusSistema).includes('AGUARDANDO');
+        }
+
+        function inferEtapaPadrao(statusSistema, entrevistas) {
+            const norm = normalizeText(statusSistema);
+            const numEntrevistas = Number(entrevistas) || 0;
+            if (numEntrevistas >= 2 || norm.includes('GEST')) return 'Entrevista com Gestão';
+            if (norm.includes('ENTREV') || norm.includes('RH') || numEntrevistas > 0) return 'Entrevista com RH';
+            if (norm.includes('APROV')) return 'Em Início';
+            return 'Em Divulgação';
+        }
+
+        function extrairNomeParentesesCargo(cargoTexto) {
+            const texto = String(cargoTexto || '').trim();
+            const match = texto.match(/\(([^()]+)\)\s*$/);
+            if (!match) return null;
+            const nomeCandidato = match[1].trim();
+            const cargoLimpo = texto.replace(/\s*\([^()]+\)\s*$/, '').replace(/\s+/g, ' ').trim();
+            if (!nomeCandidato || !cargoLimpo) return null;
+            return { nomeCandidato, cargoLimpo };
+        }
+
+        function loadAccessProfileFromUrl() {
+            const validTabs = TABS_CONFIG.filter((t) => t.id !== 'ALL').map((t) => t.id);
+            try {
+                const params = new URLSearchParams(window.location.search || '');
+                const rawPerfil = String(params.get('perfil') || '').trim().toLowerCase();
+                const rawContrato = String(params.get('contrato') || '').trim().toUpperCase();
+                if (rawPerfil === 'gestor') {
+                    state.accessProfile = 'gestor';
+                    state.isReadOnlyView = true;
+                    if (validTabs.includes(rawContrato)) {
+                        state.lockedContract = rawContrato;
+                        state.activeTab = rawContrato;
+                    }
+                }
+            } catch (_) {
+                state.accessProfile = 'setor';
+                state.isReadOnlyView = false;
+            }
+        }
+
+        function hydrateRecords(rawList) {
+            const safeList = Array.isArray(rawList) && rawList.length ? rawList : DEMO_RAW_RECORDS;
+            const seenReqIds = new Map();
+
+            return safeList.map((item, idx) => {
+                const baseReqId = String(item && item.reqId ? item.reqId : idx + 1).trim() || `${idx + 1}`;
+                const count = (seenReqIds.get(baseReqId) || 0) + 1;
+                seenReqIds.set(baseReqId, count);
+                const reqId = count > 1 ? `${baseReqId}-${count}` : baseReqId;
+
+                const estado = classifyUnidade(item.unidadeRaw || item.empresaRaw, item.setor);
+                const aguardandoAprovacao = isAguardandoAprovacao(item.statusSistema);
+                const etapaPadrao = inferEtapaPadrao(item.statusSistema, item.entrevistas);
+                // Prioriza chave exata (reqId), com fallback para baseReqId apenas se não houver colisão
+                const etapaManual = Object.prototype.hasOwnProperty.call(state.manualStages, reqId)
+                    ? state.manualStages[reqId]
+                    : (count === 1 ? state.manualStages[baseReqId] : undefined);
+                const etapaAtual = aguardandoAprovacao
+                    ? 'Aguardando aprovação'
+                    : (ETAPAS_OPERACIONAIS.includes(etapaManual) ? etapaManual : etapaPadrao);
+
+                const cargoBase = String(item.cargo || 'Cargo não informado').replace(/\s*\n\s*/g, ' ').trim();
+                const isCleared = Object.prototype.hasOwnProperty.call(state.clearedCandidates, reqId)
+                    ? Boolean(state.clearedCandidates[reqId])
+                    : (count === 1 ? Boolean(state.clearedCandidates[baseReqId]) : false);
+                const cargoExibido = isCleared ? (extrairNomeParentesesCargo(cargoBase)?.cargoLimpo || cargoBase) : cargoBase;
+                const diasSistema = Math.max(0, Number(item.diasAberto) || 0);
+                const diasPorData = calcDiasDesde(item.dataAbertura);
+
+                return {
+                    ...item,
+                    reqId,
+                    estado,
+                    aguardandoAprovacao,
+                    etapaPadrao,
+                    etapaAtual,
+                    isClearedCandidate: isCleared,
+                    cargoBase,
+                    cargo: cargoExibido,
+                    diasAberto: (diasPorData !== null && (aguardandoAprovacao || diasSistema === 0)) ? diasPorData : diasSistema,
+                    curriculos: Math.max(0, Number(item.curriculos) || 0),
+                    entrevistas: Math.max(0, Number(item.entrevistas) || 0),
+                    qtdeVagas: Math.max(1, Number(item.qtdeVagas) || 1),
+                    tipo: ['Externo', 'Interno', 'Indiferente'].includes(item.tipo) ? item.tipo : 'Externo'
+                };
+            });
+        }
+
+        function loadStorageJson(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return parsed ?? fallback;
+            } catch (_) {
+                state.storageAvailable = false;
+                return fallback;
+            }
+        }
+
+        function saveStorageJson(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+                state.storageAvailable = true;
+            } catch (_) {
+                state.storageAvailable = false;
+                recordDebug('WARN', 'Storage', `Persistência indisponível para ${key} (ex.: sandbox sem same-origin).`);
+            }
+        }
+
+        function syncThemeSwitchUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const btn = document.getElementById('btnToggleTheme');
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+            if (btn) btn.setAttribute('aria-checked', String(isDark));
+            if (icon) icon.className = isDark ? 'ph-bold ph-sun text-base text-amber-400' : 'ph-bold ph-moon text-base text-slate-600';
+            if (label) label.textContent = isDark ? 'Claro' : 'Escuro';
+        }
+
+        function applyAccessModeUI() {
+            const btnImportar = document.getElementById('btnImportar');
+            const btnResetPadrao = document.getElementById('btnResetPadrao');
+            const btnScrollTabsLeft = document.getElementById('btnScrollTabsLeft');
+            const btnScrollTabsRight = document.getElementById('btnScrollTabsRight');
+            const btnToggleAllTabs = document.getElementById('btnToggleAllTabs');
+            const subtituloTabela = document.getElementById('subtituloTabelaVagas');
+            const rodapeModo = document.getElementById('rodapeModoAcesso');
+            const syncStatus = document.getElementById('syncStatus');
+
+            if (syncStatus) {
+                syncStatus.innerHTML = state.storageAvailable
+                    ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Modo local (demo)</span>'
+                    : '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Memória temporária</span>';
+            }
+
+            if (state.isReadOnlyView) {
+                if (btnImportar) btnImportar.classList.add('hidden');
+                if (btnResetPadrao) btnResetPadrao.classList.add('hidden');
+                const hideNav = Boolean(state.lockedContract);
+                if (btnScrollTabsLeft && hideNav) btnScrollTabsLeft.classList.add('hidden');
+                if (btnScrollTabsRight && hideNav) btnScrollTabsRight.classList.add('hidden');
+                if (btnToggleAllTabs) btnToggleAllTabs.classList.toggle('hidden', hideNav);
+                if (subtituloTabela) subtituloTabela.textContent = 'Visualização somente leitura • Alterações desativadas neste perfil.';
+                if (rodapeModo) rodapeModo.textContent = 'Modo demonstração • Somente leitura';
+            } else {
+                if (btnImportar) btnImportar.classList.remove('hidden');
+                if (btnResetPadrao) btnResetPadrao.classList.remove('hidden');
+                if (btnToggleAllTabs) btnToggleAllTabs.classList.remove('hidden');
+                if (subtituloTabela) subtituloTabela.textContent = 'Altere a etapa operacional diretamente na linha da vaga para simular o fluxo local.';
+                if (rodapeModo) rodapeModo.textContent = state.storageAvailable
+                    ? 'Armazenamento local ativo • Suporte a ?perfil=gestor'
+                    : 'Sessão em memória (sem localStorage) • Suporte a ?perfil=gestor';
+            }
+        }
+
+        function getTabRecords() {
+            if (state.isReadOnlyView && state.lockedContract) {
+                return state.records.filter((r) => r.estado === state.lockedContract);
+            }
+            if (state.activeTab === 'ALL') return state.records;
+            return state.records.filter((r) => r.estado === state.activeTab);
+        }
+
+        function getFilteredRecords() {
+            const busca = normalizeText(state.filters.busca);
+            return getTabRecords().filter((r) => {
+                if (state.filters.etapa !== 'ALL' && r.etapaAtual !== state.filters.etapa) return false;
+                if (state.filters.tipo !== 'ALL' && r.tipo !== state.filters.tipo) return false;
+                if (state.filters.urgencia === 'CRITICO' && r.diasAberto <= 30) return false;
+                if (state.filters.urgencia === 'ATENCAO' && (r.diasAberto < 15 || r.diasAberto > 30)) return false;
+                if (state.filters.urgencia === 'NO_PRAZO' && r.diasAberto >= 15) return false;
+                if (busca) {
+                    const hay = normalizeText(`${r.reqId} ${r.estado} ${r.cargo} ${r.setor} ${r.solicitante} ${r.motivo} ${r.etapaAtual}`);
+                    if (!hay.includes(busca)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('tabsContainer');
+            if (!container) return;
+
+            container.className = state.tabsExpanded
+                ? 'flex-1 min-w-0 flex flex-wrap items-center gap-1.5 select-none'
+                : 'flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar select-none cursor-grab active:cursor-grabbing';
+
+            const btnToggle = document.getElementById('btnToggleAllTabs');
+            const iconToggle = document.getElementById('iconToggleAllTabs');
+            const labelToggle = document.getElementById('labelToggleAllTabs');
+            if (btnToggle) btnToggle.setAttribute('aria-pressed', String(state.tabsExpanded));
+            if (iconToggle) iconToggle.className = state.tabsExpanded ? 'ph-bold ph-rows text-sm' : 'ph-bold ph-squares-four text-sm';
+            if (labelToggle) labelToggle.textContent = state.tabsExpanded ? 'Barra única' : 'Ver todos';
+
+            const tabsToRender = (state.isReadOnlyView && state.lockedContract)
+                ? TABS_CONFIG.filter((t) => t.id === state.lockedContract)
+                : TABS_CONFIG;
+
+            container.innerHTML = tabsToRender.map((tab) => {
+                const count = tab.id === 'ALL'
+                    ? state.records.reduce((s, r) => s + r.qtdeVagas, 0)
+                    : state.records.filter((r) => r.estado === tab.id).reduce((s, r) => s + r.qtdeVagas, 0);
+                const isActive = state.activeTab === tab.id;
+                return `
+                    <button
+                        type="button"
+                        data-tab="${tab.id}"
+                        class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+                            isActive
+                                ? 'bg-brand-600 text-white shadow-xs'
+                                : 'bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200'
+                        }"
+                    >
+                        <span>${escapeHtml(tab.label)}</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold ${
+                            isActive
+                                ? 'bg-white/20 text-white'
+                                : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 border border-zinc-200 dark:border-zinc-700'
+                        }">${count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            container.querySelectorAll('.tab-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.activeTab = btn.getAttribute('data-tab') || 'ALL';
+                    renderAll();
+                });
+            });
+        }
+
+        function updateKPIs(records) {
+            const totalVagas = records.reduce((s, r) => s + r.qtdeVagas, 0);
+            const somaDias = records.reduce((s, r) => s + (r.diasAberto * r.qtdeVagas), 0);
+            document.getElementById('kpiTotalVagas').textContent = totalVagas;
+            document.getElementById('kpiTotalRequisicoes').textContent = `${records.length} requisições`;
+            document.getElementById('kpiEtapaInicio').textContent = records.filter((r) => r.etapaAtual === 'Em Início').reduce((s, r) => s + r.qtdeVagas, 0);
+            document.getElementById('kpiEtapaDivulgacao').textContent = records.filter((r) => r.etapaAtual === 'Em Divulgação').reduce((s, r) => s + r.qtdeVagas, 0);
+            document.getElementById('kpiEtapaRH').textContent = records.filter((r) => r.etapaAtual === 'Entrevista com RH').reduce((s, r) => s + r.qtdeVagas, 0);
+            document.getElementById('kpiEtapaGestao').textContent = records.filter((r) => r.etapaAtual === 'Entrevista com Gestão').reduce((s, r) => s + r.qtdeVagas, 0);
+            document.getElementById('kpiMediaDias').textContent = `${totalVagas > 0 ? Math.round(somaDias / totalVagas) : 0}d`;
+            document.getElementById('kpiVagasCriticas').textContent = `${records.filter((r) => r.diasAberto > 30).reduce((s, r) => s + r.qtdeVagas, 0)} vagas`;
+            document.getElementById('kpiTotalCurriculos').textContent = records.reduce((s, r) => s + r.curriculos, 0);
+            document.getElementById('kpiTotalEntrevistas').textContent = records.reduce((s, r) => s + r.entrevistas, 0);
+        }
+
+        function renderCharts(tabRecords) {
+            if (typeof Chart === 'undefined') return;
+            const dark = document.documentElement.classList.contains('dark');
+            const tickColor = dark ? '#a1a1aa' : '#64748b';
+            const gridColor = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)';
+
+            const contractTabs = TABS_CONFIG.filter((t) => t.id !== 'ALL');
+            if (chartUnidadesInstance) chartUnidadesInstance.destroy();
+            chartUnidadesInstance = new Chart(document.getElementById('chartUnidades'), {
+                type: 'bar',
+                data: {
+                    labels: contractTabs.map((t) => t.short),
+                    datasets: [{
+                        data: contractTabs.map((t) => state.records.filter((r) => r.estado === t.id).reduce((s, r) => s + r.qtdeVagas, 0)),
+                        backgroundColor: '#2563eb',
+                        borderRadius: 8,
+                        maxBarThickness: 36
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: tickColor, font: { size: 11 } }, grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { color: tickColor, precision: 0 }, grid: { color: gridColor } }
+                    }
+                }
+            });
+
+            if (chartEtapasInstance) chartEtapasInstance.destroy();
+            chartEtapasInstance = new Chart(document.getElementById('chartEtapas'), {
+                type: 'doughnut',
+                data: {
+                    labels: ETAPAS_OPERACIONAIS,
+                    datasets: [{
+                        data: ETAPAS_OPERACIONAIS.map((e) => tabRecords.filter((r) => r.etapaAtual === e).reduce((s, r) => s + r.qtdeVagas, 0)),
+                        backgroundColor: ['#64748b', '#0284c7', '#7c3aed', '#059669'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 10, font: { size: 11 } } } }
+                }
+            });
+
+            const tipos = ['Externo', 'Interno', 'Indiferente'];
+            if (chartTipoInstance) chartTipoInstance.destroy();
+            chartTipoInstance = new Chart(document.getElementById('chartTipo'), {
+                type: 'bar',
+                data: {
+                    labels: tipos,
+                    datasets: [{
+                        data: tipos.map((tp) => tabRecords.filter((r) => r.tipo === tp).reduce((s, r) => s + r.qtdeVagas, 0)),
+                        backgroundColor: ['#4f46e5', '#0d9488', '#64748b'],
+                        borderRadius: 8,
+                        maxBarThickness: 42
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: tickColor, font: { size: 11 } }, grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { color: tickColor, precision: 0 }, grid: { color: gridColor } }
+                    }
+                }
+            });
+        }
+
+        function renderTable(records) {
+            const tbody = document.getElementById('tabelaVagasBody');
+            document.getElementById('contadorFiltrado').textContent = records.length;
+            document.getElementById('vagasFiltradas').textContent = records.reduce((s, r) => s + r.qtdeVagas, 0);
+
+            if (!records.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-10 px-4 text-center text-sm text-slate-500">Nenhuma requisição encontrada.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = records.map((r) => {
+                const diasBadge = r.diasAberto > 30
+                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    : r.diasAberto >= 15
+                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                        : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+
+                const selectStyle = r.etapaAtual === 'Entrevista com Gestão'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : r.etapaAtual === 'Entrevista com RH'
+                        ? 'bg-violet-50 text-violet-800 border-violet-200'
+                        : r.etapaAtual === 'Em Início'
+                            ? 'bg-slate-100 text-slate-700 border-slate-300'
+                            : 'bg-sky-50 text-sky-800 border-sky-200';
+
+                const parentesesInfo = !r.isClearedCandidate ? extrairNomeParentesesCargo(r.cargoBase) : null;
+                const etapaCell = r.aguardandoAprovacao
+                    ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Aguardando aprovação (${r.diasAberto}d)</span>`
+                    : state.isReadOnlyView
+                        ? `<span class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${selectStyle}">${escapeHtml(r.etapaAtual)}</span>`
+                        : `<select data-req-id="${escapeHtml(r.reqId)}" class="etapa-select px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${selectStyle}">${
+                            ETAPAS_OPERACIONAIS.map((e) => `<option value="${escapeHtml(e)}" ${r.etapaAtual === e ? 'selected' : ''}>${escapeHtml(e)}</option>`).join('')
+                        }</select>`;
+
+                return `
+                    <tr class="hover:bg-zinc-50/90 dark:hover:bg-zinc-800/40 transition">
+                        <td class="py-3.5 px-4 align-top whitespace-nowrap">
+                            <div class="font-bold text-slate-900 dark:text-white">#${escapeHtml(r.reqId)}</div>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-zinc-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-200">${escapeHtml(r.estado)}</span>
+                        </td>
+                        <td class="py-3.5 px-4 align-top">
+                            <div class="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white">
+                                <span>${escapeHtml(r.cargo)}</span>
+                                ${(!state.isReadOnlyView && parentesesInfo) ? `<button type="button" data-remove-req="${escapeHtml(r.reqId)}" title="Remover rótulo de teste entre parênteses" class="text-slate-400 hover:text-rose-600 cursor-pointer"><i class="ph-bold ph-user-minus text-xs"></i></button>` : ''}
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(r.setor)}</div>
+                        </td>
+                        <td class="py-3.5 px-4 align-top whitespace-nowrap">${etapaCell}</td>
+                        <td class="py-3.5 px-4 align-top">
+                            <div class="text-xs font-medium text-slate-800 dark:text-slate-200">${escapeHtml(r.solicitante)}</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(r.motivo)} • ${escapeHtml(r.tipo)}</div>
+                        </td>
+                        <td class="py-3.5 px-4 align-top text-center font-bold text-brand-700 dark:text-blue-300">${r.qtdeVagas}</td>
+                        <td class="py-3.5 px-4 align-top text-center"><span class="inline-flex px-2 py-1 rounded-lg text-xs font-bold border ${diasBadge}">${r.diasAberto}d</span></td>
+                        <td class="py-3.5 px-4 align-top text-center"><span class="text-xs font-bold">${r.curriculos}</span><span class="block text-[11px] text-slate-400">${r.entrevistas} entr.</span></td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.querySelectorAll('.etapa-select').forEach((sel) => {
+                sel.addEventListener('change', (ev) => {
+                    const id = sel.getAttribute('data-req-id');
+                    state.manualStages[id] = ev.target.value;
+                    saveStorageJson(STORAGE_ETAPAS_KEY, state.manualStages);
+                    state.records = hydrateRecords(state.rawSnapshot);
+                    recordDebug('INFO', 'Etapa', `Req #${id} alterada para ${ev.target.value}`);
+                    renderAll();
+                });
+            });
+
+            tbody.querySelectorAll('button[data-remove-req]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-remove-req');
+                    state.clearedCandidates[id] = true;
+                    saveStorageJson(STORAGE_CARGOS_LIMPOS_KEY, state.clearedCandidates);
+                    state.records = hydrateRecords(state.rawSnapshot);
+                    recordDebug('INFO', 'Limpeza', `Rótulo removido em #${id}`);
+                    renderAll();
+                });
+            });
+        }
+
+        function showBanner(type, htmlMessage) {
+            const banner = document.getElementById('statusBanner');
+            const text = document.getElementById('statusBannerText');
+            banner.className = `rounded-xl p-4 border text-sm flex items-start justify-between gap-3 ${
+                type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+            }`;
+            text.innerHTML = htmlMessage;
+            banner.classList.remove('hidden');
+        }
+
+        function handleFileUpload(file) {
+            if (!file || state.isReadOnlyView || typeof XLSX === 'undefined') return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+                    const parsed = rows.slice(1).filter((r) => Array.isArray(r) && r.some((c) => String(c ?? '').trim())).map((r, i) => ({
+                        reqId: String(r[0] || `DEMO-${i + 1}`).trim(),
+                        unidadeRaw: String(r[1] || 'MATRIZ').trim(),
+                        setor: String(r[2] || 'Área Geral').trim(),
+                        cargo: String(r[3] || 'Cargo').trim(),
+                        statusSistema: String(r[4] || 'INICIADO').trim(),
+                        solicitante: String(r[5] || 'Coordenação').trim(),
+                        motivo: String(r[6] || 'Aumento de Quadro').trim(),
+                        diasAberto: Number(r[7]) || 0,
+                        curriculos: Number(r[8]) || 0,
+                        entrevistas: Number(r[9]) || 0,
+                        tipo: ['Externo', 'Interno', 'Indiferente'].includes(String(r[10])) ? String(r[10]) : 'Externo',
+                        qtdeVagas: Math.max(1, Number(r[11]) || 1)
+                    }));
+                    if (!parsed.length) return showBanner('error', 'Nenhuma linha válida encontrada na planilha.');
+                    state.rawSnapshot = parsed;
+                    state.records = hydrateRecords(parsed);
+                    saveStorageJson(STORAGE_REPORT_KEY, parsed);
+                    renderAll();
+                    recordDebug('INFO', 'Import', `Planilha ${file.name} importada (${parsed.length} linhas).`);
+                    showBanner('success', `Planilha <strong>${escapeHtml(file.name)}</strong> carregada localmente (${parsed.length} requisições).`);
+                } catch (err) {
+                    recordDebug('ERROR', 'Import', 'Falha ao ler planilha.', String(err));
+                    showBanner('error', 'Não foi possível ler o arquivo enviado.');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function setupDragAndDrop() {
+            const overlay = document.getElementById('dropOverlay');
+            if (!overlay || state.isReadOnlyView) return;
+            let dragCounter = 0;
+
+            window.addEventListener('dragenter', (e) => {
+                if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
+                e.preventDefault();
+                dragCounter += 1;
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+            });
+
+            window.addEventListener('dragover', (e) => {
+                if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
+                e.preventDefault();
+            });
+
+            window.addEventListener('dragleave', () => {
+                dragCounter = Math.max(0, dragCounter - 1);
+                if (dragCounter === 0) {
+                    overlay.classList.add('hidden');
+                    overlay.classList.remove('flex');
+                }
+            });
+
+            window.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dragCounter = 0;
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+                const file = e.dataTransfer?.files?.[0];
+                if (file) handleFileUpload(file);
+            });
+        }
+
+        function renderAll() {
+            applyAccessModeUI();
+            syncThemeSwitchUI();
+            const tabRecords = getTabRecords();
+            renderTabs();
+            updateKPIs(tabRecords);
+            renderCharts(tabRecords);
+            renderTable(getFilteredRecords());
+            renderDebugUI();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = loadStorageJson(STORAGE_THEME_KEY, null) || (function () {
+                try { return localStorage.getItem(STORAGE_THEME_KEY); } catch (_) { return null; }
+            })();
+            document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+
+            loadAccessProfileFromUrl();
+            state.manualStages = loadStorageJson(STORAGE_ETAPAS_KEY, {});
+            state.clearedCandidates = loadStorageJson(STORAGE_CARGOS_LIMPOS_KEY, {});
+            const savedReport = loadStorageJson(STORAGE_REPORT_KEY, null);
+            state.rawSnapshot = Array.isArray(savedReport) && savedReport.length ? savedReport : DEMO_RAW_RECORDS;
+            state.records = hydrateRecords(state.rawSnapshot);
+
+            document.getElementById('btnToggleTheme').addEventListener('click', () => {
+                const isDark = !document.documentElement.classList.contains('dark');
+                document.documentElement.classList.toggle('dark', isDark);
+                saveStorageJson(STORAGE_THEME_KEY, isDark ? 'dark' : 'light');
+                syncThemeSwitchUI();
+                renderCharts(getTabRecords());
+            });
+
+            document.getElementById('btnImportar').addEventListener('click', () => document.getElementById('fileInput').click());
+            document.getElementById('fileInput').addEventListener('change', (e) => {
+                if (e.target.files?.[0]) handleFileUpload(e.target.files[0]);
+                e.target.value = '';
+            });
+
+            document.getElementById('btnResetPadrao').addEventListener('click', () => {
+                try {
+                    localStorage.removeItem(STORAGE_REPORT_KEY);
+                    localStorage.removeItem(STORAGE_ETAPAS_KEY);
+                    localStorage.removeItem(STORAGE_CARGOS_LIMPOS_KEY);
+                } catch (_) {}
+                state.manualStages = {};
+                state.clearedCandidates = {};
+                state.rawSnapshot = DEMO_RAW_RECORDS;
+                state.records = hydrateRecords(DEMO_RAW_RECORDS);
+                renderAll();
+                recordDebug('INFO', 'Reset', 'Dados de demonstração restaurados.');
+                showBanner('success', 'Dados de demonstração restaurados.');
+            });
+
+            document.getElementById('btnToggleAllTabs').addEventListener('click', () => {
+                state.tabsExpanded = !state.tabsExpanded;
+                renderTabs();
+            });
+
+            document.getElementById('btnScrollTabsLeft').addEventListener('click', () => {
+                document.getElementById('tabsContainer').scrollBy({ left: -240, behavior: 'smooth' });
+            });
+            document.getElementById('btnScrollTabsRight').addEventListener('click', () => {
+                document.getElementById('tabsContainer').scrollBy({ left: 240, behavior: 'smooth' });
+            });
+
+            document.getElementById('btnFecharBanner').addEventListener('click', () => {
+                document.getElementById('statusBanner').classList.add('hidden');
+            });
+
+            document.getElementById('filtroBusca').addEventListener('input', (e) => { state.filters.busca = e.target.value; renderTable(getFilteredRecords()); });
+            document.getElementById('filtroEtapa').addEventListener('change', (e) => { state.filters.etapa = e.target.value; renderTable(getFilteredRecords()); });
+            document.getElementById('filtroTipo').addEventListener('change', (e) => { state.filters.tipo = e.target.value; renderTable(getFilteredRecords()); });
+            document.getElementById('filtroUrgencia').addEventListener('change', (e) => { state.filters.urgencia = e.target.value; renderTable(getFilteredRecords()); });
+
+            document.getElementById('debugLevelFilter').addEventListener('change', (e) => {
+                state.debugFilterLevel = e.target.value;
+                renderDebugUI();
+            });
+
+            document.getElementById('btnCopiarDebug').addEventListener('click', async () => {
+                const payload = JSON.stringify(state.debugLogs, null, 2);
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(payload);
+                        showBanner('success', 'Logs de debug copiados para a área de transferência.');
+                    } else {
+                        showBanner('success', `Logs prontos (${state.debugLogs.length} eventos).`);
+                    }
+                } catch (_) {
+                    showBanner('error', 'Não foi possível copiar os logs neste navegador.');
+                }
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.altKey) && e.shiftKey && e.key.toLowerCase() === 'd') toggleDebugPanel();
+            });
+            document.getElementById('btnOcultarDebug').addEventListener('click', () => toggleDebugPanel(false));
+            document.getElementById('btnLimparDebug').addEventListener('click', () => { state.debugLogs = []; renderDebugUI(); });
+
+            setupDragAndDrop();
+            recordDebug('INFO', 'Demo', 'Portal demo inicializado em modo 100% local.');
+            renderAll();
+        });
+    </script>
+</body>
+</html>

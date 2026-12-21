@@ -1,0 +1,685 @@
+import os
+
+# Check if index-v3.html exists in current directory, otherwise recreate from source 10
+filename = "index-v3.html"
+if not os.path.exists(filename):
+    # Write the updated index-v3.html (already has old demo removed and only iframe)
+    with open("index-v3.html", "w", encoding="utf-8") as f:
+        f.write('''<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dorindo Protazio — Operações, Dados &amp; Ferramentas em R&amp;S</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            paper: '#F4F1EA',
+            paperAlt: '#ECE7DC',
+            ink: '#18181B',
+            muted: '#52525B',
+            rule: '#D4CFC3',
+            rust: '#A83F26',
+            rustDark: '#87311C',
+          }
+        }
+      }
+    };
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-paper: #F4F1EA;
+      --bg-paper-alt: #ECE7DC;
+      --fg-ink: #18181B;
+      --fg-muted: #52525B;
+      --border-rule: #D4CFC3;
+      --accent-rust: #A83F26;
+    }
+
+    html {
+      background-color: var(--bg-paper);
+      color: var(--fg-ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--fg-ink);
+      text-rendering: optimizeLegibility;
+    }
+
+    .notebook-rule { border-color: var(--border-rule); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-rust/15 selection:text-rust">
+
+  <div class="border-b notebook-rule bg-paperAlt/80">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted">
+      <span>[NOTA] Dados sintéticos e anonimizados para demonstração. Sem URLs internas, tabelas ou dados pessoais identificáveis.</span>
+      <a href="#governanca" class="underline underline-offset-4 hover:text-rust transition-colors">Governança &amp; LGPD</a>
+    </div>
+  </div>
+
+  <header class="lg:hidden sticky top-0 z-30 bg-paper border-b notebook-rule">
+    <div class="px-5 py-3 flex items-center justify-between">
+      <a href="#topo" class="font-serif text-lg font-medium tracking-tight">Dorindo Protazio</a>
+      <a href="https://br.linkedin.com/in/dorindo-protazio-5667231b7" target="_blank" rel="noopener noreferrer" class="font-mono text-[11px] text-rust underline underline-offset-4">LinkedIn</a>
+    </div>
+    <nav aria-label="Índice móvel" class="px-5 pb-2.5 flex items-center gap-4 overflow-x-auto no-scrollbar font-mono text-xs">
+      <a href="#case-01" class="shrink-0 py-1 border-b border-transparent hover:border-rust hover:text-rust">01/ Portal</a>
+      <a href="#case-02" class="shrink-0 py-1 border-b border-transparent hover:border-rust hover:text-rust">02/ Parecer</a>
+      <a href="#case-03" class="shrink-0 py-1 border-b border-transparent hover:border-rust hover:text-rust">03/ Auditoria</a>
+      <a href="#governanca" class="shrink-0 py-1 border-b border-transparent hover:border-rust hover:text-rust">LGPD</a>
+    </nav>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-5 lg:px-8 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12">
+
+    <aside class="hidden lg:block">
+      <div class="sticky top-8 pt-10 pb-12 space-y-8 border-r notebook-rule pr-6">
+        <div class="space-y-1">
+          <p class="font-mono text-[11px] uppercase tracking-widest text-rust">Caderno Técnico</p>
+          <a href="#topo" class="block font-serif text-2xl leading-tight text-ink hover:text-rust transition-colors">
+            Dorindo Protazio
+          </a>
+          <p class="text-xs text-muted leading-relaxed pt-0.5">Psicólogo</p>
+          <p class="text-xs text-muted leading-relaxed pt-1">
+            Operações, Dados e Ferramentas Aplicadas a R&amp;S.
+          </p>
+          <div class="pt-2">
+            <a href="https://br.linkedin.com/in/dorindo-protazio-5667231b7" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-mono text-[11px] text-rust underline underline-offset-4 hover:text-rustDark transition-colors">
+              LinkedIn ↗
+            </a>
+          </div>
+        </div>
+
+        <nav aria-label="Índice de cases" class="space-y-1 border-t notebook-rule pt-5">
+          <a href="#case-01" class="nav-link group flex items-baseline justify-between py-2 text-sm border-b notebook-rule/60 transition-colors" data-target="case-01">
+            <span class="group-hover:text-rust">Portal de Vagas</span>
+            <span class="font-mono text-xs text-muted group-hover:text-rust">01</span>
+          </a>
+          <a href="#case-02" class="nav-link group flex items-baseline justify-between py-2 text-sm border-b notebook-rule/60 transition-colors" data-target="case-02">
+            <span class="group-hover:text-rust">Parecer de Entrevista</span>
+            <span class="font-mono text-xs text-muted group-hover:text-rust">02</span>
+          </a>
+          <a href="#case-03" class="nav-link group flex items-baseline justify-between py-2 text-sm border-b notebook-rule/60 transition-colors" data-target="case-03">
+            <span class="group-hover:text-rust">Reconciliação</span>
+            <span class="font-mono text-xs text-muted group-hover:text-rust">03</span>
+          </a>
+          <a href="#governanca" class="nav-link group flex items-baseline justify-between py-2 text-sm transition-colors" data-target="governanca">
+            <span class="group-hover:text-rust">Governança &amp; LGPD</span>
+            <span class="font-mono text-xs text-muted group-hover:text-rust">§</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <main id="topo" class="py-10 lg:py-14 space-y-20">
+
+      <section class="border-b notebook-rule pb-10 space-y-6">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-muted">
+          <span>PORTFÓLIO DE ATUAÇÃO</span>
+          <span>·</span>
+          <span>RECRUTAMENTO &amp; SELEÇÃO</span>
+          <span>·</span>
+          <span>FLUXOS, PLANILHAS &amp; WEB</span>
+        </div>
+
+        <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.35rem] font-normal tracking-tight leading-[1.08] max-w-3xl">
+          Rotinas de R&amp;S convertidas em sistemas legíveis, formulários rápidos e bases auditáveis.
+        </h1>
+
+        <p class="text-base sm:text-lg text-muted max-w-2xl leading-relaxed">
+          Foco em transformar planilhas soltas, pareceres extensos e conferências manuais em ferramentas com regras explícitas — sem perder rastreabilidade nem confidencialidade.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 border-t notebook-rule pt-5 gap-6 sm:gap-0 sm:divide-x sm:divide-rule">
+          <a href="#case-01" class="sm:pr-6 group block">
+            <span class="font-mono text-xs text-rust">01 / PRODUTO &amp; DADOS</span>
+            <p class="font-serif text-xl mt-1 group-hover:text-rust transition-colors">Portal de Vagas em Aberto</p>
+            <p class="text-xs text-muted mt-1 leading-relaxed">Consolida planilhas em painel único com leitura protegida para gestores.</p>
+          </a>
+          <a href="#case-02" class="sm:px-6 group block">
+            <span class="font-mono text-xs text-rust">02 / PROCESSOS &amp; UX</span>
+            <p class="font-serif text-xl mt-1 group-hover:text-rust transition-colors">Parecer de Entrevista</p>
+            <p class="text-xs text-muted mt-1 leading-relaxed">Padroniza avaliação por competências para reduzir viés e retrabalho.</p>
+          </a>
+          <a href="#case-03" class="sm:pl-6 group block">
+            <span class="font-mono text-xs text-rust">03 / AUDITORIA</span>
+            <p class="font-serif text-xl mt-1 group-hover:text-rust transition-colors">Reconciliação de Base</p>
+            <p class="text-xs text-muted mt-1 leading-relaxed">Audita fechamentos e isola divergências antes do reporte.</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- CASE 01 -->
+      <section id="case-01" class="scroll-mt-24 lg:scroll-mt-10 space-y-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b notebook-rule pb-3">
+          <div class="flex items-baseline gap-3">
+            <span class="font-mono text-sm text-rust font-medium">01</span>
+            <h2 class="font-serif text-3xl font-normal tracking-tight">Portal de Vagas em Aberto</h2>
+          </div>
+          <span class="font-mono text-xs text-muted">WEB APP ESTÁTICO · DEMO INTERATIVA</span>
+        </div>
+
+        <dl class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm leading-relaxed">
+          <div class="border-l-2 border-rule pl-4">
+            <dt class="font-mono text-[11px] uppercase text-muted mb-1">Gargalo</dt>
+            <dd>Arquivos <span class="font-mono text-xs">.xls</span>, <span class="font-mono text-xs">.xlsx</span> e <span class="font-mono text-xs">.csv</span> dispersos; dificuldade de separar aprovação pendente de etapas ativas e risco de edição em leitura gerencial.</dd>
+          </div>
+          <div class="border-l-2 border-rust pl-4">
+            <dt class="font-mono text-[11px] uppercase text-rust mb-1">Arquitetura</dt>
+            <dd>Ingestão normalizada de planilhas com detecção de esquema e extração de ID de requisição; máquina de estados para separar aprovação de etapas ativas; <span class="font-mono text-xs">localStorage</span> resiliente com fallback e sincronização REST com polling e controle de divergência, respeitando o escopo de cada perfil.</dd>
+          </div>
+          <div class="border-l-2 border-rule pl-4">
+            <dt class="font-mono text-[11px] uppercase text-muted mb-1">Perfis &amp; Trade-off</dt>
+            <dd>Modo <strong>Setor</strong> (importação e ajustes) e <strong>Gestor</strong> (leitura com recorte opcional por UF). Sem autenticação na camada atual: recomenda-se evitar dados pessoais ou evoluir para controle de acesso por linha (RLS).</dd>
+          </div>
+        </dl>
+
+        <div class="border notebook-rule bg-paperAlt/50">
+          <div class="px-4 py-2.5 border-b notebook-rule bg-paperAlt/90 text-xs text-muted flex flex-wrap items-center justify-between gap-2">
+            <span><strong class="text-ink font-medium">Como ler esta demo:</strong> use os controles da moldura para alternar entre <strong>Gestor</strong> (leitura) e <strong>Setor</strong> (edição simulada local).</span>
+            <span class="font-mono text-[11px]">Em Início + Entrevista = etapas ativas</span>
+          </div>
+
+          <div class="px-4 py-2.5 border-b notebook-rule bg-paper text-xs font-mono text-muted flex flex-wrap items-center justify-between gap-2">
+            <span>DEMO · PORTAL ISOLADO VIA IFRAME</span>
+            <span>Sem duplicação de KPIs ou gráficos do caderno</span>
+          </div>
+
+          <!-- Portal embutido isolado via iframe -->
+          <div class="px-4 sm:px-5 pb-5">
+            <div class="border notebook-rule bg-paper">
+              <div class="px-4 py-2.5 border-b notebook-rule bg-paperAlt/70 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                <div>
+                  <strong class="text-ink">Aplicação embutida (iframe isolado):</strong>
+                  <span class="text-muted">unidades fictícias (Norte, Sul, Leste, Oeste, Projetos e Matriz) para demonstração do fluxo completo.</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="btnFrameGestor" class="px-2.5 py-1 border border-ink bg-ink text-paper">Abrir leitura (?perfil=gestor)</button>
+                  <button type="button" id="btnFrameSetor" class="px-2.5 py-1 border notebook-rule bg-paper text-ink hover:border-rust">Abrir setor</button>
+                  <a id="linkFrameDirect" href="portal-demo.html?perfil=gestor" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 text-rust">Abrir em aba</a>
+                </div>
+              </div>
+              <iframe
+                id="portalIframe"
+                src="portal-demo.html?perfil=gestor"
+                title="Demonstração interativa do Portal de Vagas em Aberto"
+                sandbox="allow-scripts allow-same-origin"
+                loading="lazy"
+                class="w-full h-[640px] block bg-zinc-100"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CASE 02 -->
+      <section id="case-02" class="scroll-mt-24 lg:scroll-mt-10 space-y-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b notebook-rule pb-3">
+          <div class="flex items-baseline gap-3">
+            <span class="font-mono text-sm text-rust font-medium">02</span>
+            <h2 class="font-serif text-3xl font-normal tracking-tight">Reestruturação do Parecer de Entrevista</h2>
+          </div>
+          <span class="font-mono text-xs text-muted">TODAS AS VAGAS · ESCALA 1–5</span>
+        </div>
+
+        <dl class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm leading-relaxed">
+          <div class="border-l-2 border-rule pl-4">
+            <dt class="font-mono text-[11px] uppercase text-muted mb-1">Gargalo</dt>
+            <dd>Transcrições extensas atrasavam o fechamento do parecer em diferentes cargos e dificultavam comparações objetivas entre candidaturas.</dd>
+          </div>
+          <div class="border-l-2 border-rust pl-4">
+            <dt class="font-mono text-[11px] uppercase text-rust mb-1">Redesenho</dt>
+            <dd>Modelo abrangente para qualquer vaga: triagem inicial, notas de 1 a 5 com legenda fixa, checklists de postura e síntese curta para conversão em formulários.</dd>
+          </div>
+          <div class="border-l-2 border-rule pl-4">
+            <dt class="font-mono text-[11px] uppercase text-muted mb-1">Trade-off</dt>
+            <dd>Escalas curtas pedem calibragem por senioridade para não perder exceções; no portfólio, identificação de pessoas é omitida.</dd>
+          </div>
+        </dl>
+
+        <div class="border notebook-rule bg-paper">
+          <div class="px-4 py-3 border-b notebook-rule bg-paperAlt/60 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3 font-mono text-xs">
+              <span class="text-muted">VAGA:</span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="roleType" value="Operacional" checked class="accent-rust" />
+                <span>Operacional</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="roleType" value="Administrativo" class="accent-rust" />
+                <span>Administrativo</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="roleType" value="Técnico/Especialista" class="accent-rust" />
+                <span>Técnico/Especialista</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="roleType" value="Liderança" class="accent-rust" />
+                <span>Liderança</span>
+              </label>
+            </div>
+            <div class="font-mono text-xs tabular-nums">
+              MÉDIA AO VIVO: <strong id="parecerAvg" class="text-rust text-sm">4.0</strong> <span class="text-muted">/ 5.0</span>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs">
+              <label class="border notebook-rule p-3 flex items-center justify-between gap-2 bg-paperAlt/30">
+                <span>Requisitos</span>
+                <select class="border notebook-rule bg-paper px-2 py-1">
+                  <option>Sim</option>
+                  <option>Parcialmente</option>
+                  <option>Não</option>
+                </select>
+              </label>
+              <label class="border notebook-rule p-3 flex items-center justify-between gap-2 bg-paperAlt/30">
+                <span>Turno</span>
+                <select class="border notebook-rule bg-paper px-2 py-1">
+                  <option>OK</option>
+                  <option>Incompatível</option>
+                </select>
+              </label>
+              <label class="border notebook-rule p-3 flex items-center justify-between gap-2 bg-paperAlt/30">
+                <span>Bolsa/Salário</span>
+                <select class="border notebook-rule bg-paper px-2 py-1">
+                  <option>Alinhado</option>
+                  <option>Fora</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="overflow-x-auto border notebook-rule">
+              <table class="w-full text-sm border-collapse">
+                <thead class="bg-paperAlt/70 border-b notebook-rule font-mono text-[11px] text-muted text-left">
+                  <tr>
+                    <th class="py-2.5 px-3">Competência (1: Insuficiente · 5: Excelente)</th>
+                    <th class="py-2.5 px-3 w-36">Nota</th>
+                    <th class="py-2.5 px-3 hidden sm:table-cell">Palavras-chave</th>
+                  </tr>
+                </thead>
+                <tbody id="competencyRows" class="divide-y notebook-rule"></tbody>
+              </table>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-4 items-start">
+              <div class="space-y-2 font-mono text-xs">
+                <span class="block text-muted">DECISÃO FINAL</span>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-dec="Aprovado" aria-pressed="true" class="dec-btn px-2.5 py-1.5 border border-ink bg-ink text-paper">Aprovado</button>
+                  <button type="button" data-dec="Banco" aria-pressed="false" class="dec-btn px-2.5 py-1.5 border notebook-rule bg-paper text-ink hover:border-rust">Banco</button>
+                  <button type="button" data-dec="Reprovado" aria-pressed="false" class="dec-btn px-2.5 py-1.5 border notebook-rule bg-paper text-ink hover:border-rust">Reprovado</button>
+                </div>
+                <p id="parecerVerdict" class="text-[11px] text-rust pt-1">Critério: aderência forte</p>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between font-mono text-[11px] text-muted">
+                  <label for="parecerResumo">RESUMO (MÁX. 2 LINHAS / 160 CARACTERES)</label>
+                  <span id="parecerCount" class="tabular-nums">0/160</span>
+                </div>
+                <textarea id="parecerResumo" rows="2" maxlength="160" placeholder="Ex.: Dicção clara, foco em solução de conflitos e turno compatível." class="w-full border notebook-rule bg-paperAlt/40 p-3 text-sm focus:outline-none focus:border-rust"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CASE 03 -->
+      <section id="case-03" class="scroll-mt-24 lg:scroll-mt-10 space-y-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b notebook-rule pb-3">
+          <div class="flex items-baseline gap-3">
+            <span class="font-mono text-sm text-rust font-medium">03</span>
+            <h2 class="font-serif text-3xl font-normal tracking-tight">Reconciliação e Auditoria — Base Mensal Simulada</h2>
+          </div>
+          <span class="font-mono text-xs text-muted">SOMA ZERO · SIMULAÇÃO</span>
+        </div>
+
+        <dl class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm leading-relaxed">
+          <div class="border-l-2 border-rule pl-4">
+            <dt class="font-mono text-[11px] uppercase text-muted mb-1">Gargalo</dt>
+            <dd>Totais brutos misturavam migrações, desligamentos e registros sem responsável, gerando dupla contagem.</dd>
+          </div>
+          <div class="border-l-2 border-rust pl-4">
+            <dt class="font-mono text-[11px] uppercase text-rust mb-1">Metodologia (Simulação)</dt>
+            <dd>Separação fictícia entre vagas ativas e encerradas, isolamento de exceções simuladas e conferência de ajustes de soma zero em base ilustrativa.</dd>
+          </div>
+          <div class="border-l-2 border-rule pl-4">
+            <dt class="font-mono text-[11px] uppercase text-muted mb-1">Leitura Operacional</dt>
+            <dd>Pendências sem responsável em cenário demonstrativo indicam falha de registro na origem, não apenas atraso de fechamento.</dd>
+          </div>
+        </dl>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 border notebook-rule bg-paper divide-y sm:divide-y-0 sm:divide-x divide-rule font-mono tabular-nums">
+          <div class="p-4">
+            <span class="block text-[11px] text-muted">BASE SIMULADA</span>
+            <span class="text-2xl font-semibold">140</span>
+          </div>
+          <div class="p-4">
+            <span class="block text-[11px] text-muted">ATIVAS / CONCL.</span>
+            <span class="text-2xl font-semibold">118</span>
+          </div>
+          <div class="p-4">
+            <span class="block text-[11px] text-muted">ATRIBUÍDAS (SOMA 0)</span>
+            <span id="auditAssignedTotal" class="text-2xl font-semibold text-rust">96</span>
+          </div>
+          <div class="p-4">
+            <span class="block text-[11px] text-muted">PENDÊNCIAS DEMO</span>
+            <span id="pendingDemoTotal" class="text-2xl font-semibold">16</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-6">
+          <div class="border notebook-rule bg-paper overflow-x-auto">
+            <div class="px-4 py-2.5 border-b notebook-rule bg-paperAlt/60 flex items-center justify-between font-mono text-xs">
+              <span>AJUSTE POR ANALISTA (FICTÍCIO)</span>
+              <span id="auditDeltaBadge" class="text-rust">DELTA LÍQUIDO: 0</span>
+            </div>
+            <table class="w-full text-sm font-mono tabular-nums border-collapse">
+              <thead class="border-b notebook-rule text-[11px] text-muted text-left">
+                <tr>
+                  <th class="py-2 px-4">ANALISTA</th>
+                  <th class="py-2 px-4 text-right">BASE</th>
+                  <th class="py-2 px-4 text-right">AJUSTE</th>
+                  <th class="py-2 px-4 text-right">FINAL</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody" class="divide-y notebook-rule"></tbody>
+              <tfoot class="border-t-2 border-ink bg-paperAlt/60 font-semibold">
+                <tr>
+                  <td class="py-2.5 px-4">TOTAL</td>
+                  <td id="auditFootBase" class="py-2.5 px-4 text-right">0</td>
+                  <td id="auditFootDelta" class="py-2.5 px-4 text-right text-rust">0</td>
+                  <td id="auditFootFinal" class="py-2.5 px-4 text-right">0</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="border notebook-rule bg-paper p-4 flex flex-col justify-between">
+            <div class="border-b notebook-rule pb-2.5 mb-3">
+              <h3 class="font-mono text-xs uppercase text-muted">Pendências por Operação (Simulação)</h3>
+              <p id="pendingCaption" class="text-xs text-muted mt-0.5">Registros fictícios sem responsável por operação.</p>
+            </div>
+            <div class="relative h-60 w-full">
+              <canvas id="pendingCanvas" aria-label="Gráfico de pendências simuladas por operação"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GOVERNANÇA -->
+      <section id="governanca" class="scroll-mt-24 lg:scroll-mt-10 border-t notebook-rule pt-8 space-y-4">
+        <div class="flex items-baseline justify-between gap-3 flex-wrap">
+          <div class="flex items-baseline gap-3">
+            <span class="font-mono text-sm text-rust font-medium">§</span>
+            <h2 class="font-serif text-2xl font-normal">Governança, Anonimização &amp; LGPD</h2>
+          </div>
+          <button type="button" id="btnToggleGovernanceDrawer" aria-expanded="false" aria-controls="governanceDrawer" class="font-mono text-xs px-3 py-1.5 border notebook-rule bg-paperAlt/70 hover:border-rust hover:text-rust transition-colors">
+            Abrir gaveta de LGPD
+          </button>
+        </div>
+
+        <div id="governanceDrawer" class="hidden border notebook-rule bg-paperAlt/50 p-4 text-xs font-mono text-muted space-y-2">
+          <p class="text-ink font-medium">Checklist de publicação segura (sem dados pessoais ou vínculos contratuais):</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Recortes do Case 01 restritos a UF e núcleo corporativo (sem nomes de clientes, contratos ou unidades).</li>
+            <li>Case 02 abrangente para todas as vagas/cargos, com identificação omitida.</li>
+            <li>Case 03 com números, analistas e operações integralmente fictícios (base mensal simulada).</li>
+          </ul>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-muted leading-relaxed">
+          <p><strong class="text-ink font-medium">Pessoas:</strong> nomes de candidatos, entrevistadores e analistas são fictícios ou codificados (<span class="font-mono text-xs">Analista A</span> a <span class="font-mono text-xs">Analista F</span>).</p>
+          <p><strong class="text-ink font-medium">Infraestrutura:</strong> URLs de workers, repositórios, nomes de tabelas e endpoints internos são omitidos desta apresentação.</p>
+          <p><strong class="text-ink font-medium">Dados:</strong> os números e recortes por UF exibidos nas demos são ilustrativos; nenhum arquivo bruto é carregado no navegador.</p>
+        </div>
+
+        <footer class="border-t notebook-rule pt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted">
+          <span>Dorindo Protazio · Psicólogo · Portfólio de Operações, Dados e Ferramentas</span>
+          <span class="flex items-center gap-3">
+            <a href="https://br.linkedin.com/in/dorindo-protazio-5667231b7" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-rust transition-colors">LinkedIn</a>
+            <span>·</span>
+            <span>Dados sintéticos e anonimizados</span>
+          </span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const comps = [
+        { name: 'P.T. 1 — Comunicação e Eloquência', score: 4, note: 'Dicção clara, vocabulário direto' },
+        { name: 'P.T. 2 — Experiência com Atendimento', score: 4, note: 'Histórico em fila / suporte' },
+        { name: 'P.T. 3 — Sistemas e Tecnologia', score: 4, note: 'Planilhas e registro estruturado' },
+        { name: 'P.C. 1 — Motivação para a Vaga', score: 5, note: 'Alinhamento com rotina' },
+        { name: 'P.C. 2 — Gestão de Conflito', score: 4, note: 'Foco em solução, tom calmo' },
+        { name: 'P.C. 3 — Organização e Priorização', score: 3, note: 'Ordena urgências com apoio' }
+      ];
+
+      const tbodyComp = document.getElementById('competencyRows');
+      const avgEl = document.getElementById('parecerAvg');
+      const verdictEl = document.getElementById('parecerVerdict');
+
+      function updateParecerAvg() {
+        const avg = comps.reduce((acc, c) => acc + c.score, 0) / comps.length;
+        avgEl.textContent = avg.toFixed(1);
+        if (avg >= 4.0) verdictEl.textContent = 'Critério: aderência forte';
+        else if (avg >= 3.0) verdictEl.textContent = 'Critério: aderência adequada';
+        else verdictEl.textContent = 'Critério: abaixo do esperado';
+      }
+
+      comps.forEach((c, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 px-3">${c.name}</td>
+          <td class="py-2.5 px-3">
+            <select data-i="${i}" aria-label="Nota para ${c.name}" class="comp-sel border notebook-rule bg-paper px-2 py-1 font-mono text-xs">
+              ${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${n === c.score ? 'selected' : ''}>${n} / 5</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-2.5 px-3 text-xs text-muted hidden sm:table-cell">${c.note}</td>
+        `;
+        tbodyComp.appendChild(tr);
+      });
+
+      tbodyComp.addEventListener('change', (e) => {
+        const sel = e.target.closest('.comp-sel');
+        if (sel) {
+          const idx = Number(sel.dataset.i);
+          const val = Number(sel.value);
+          if (Number.isInteger(idx) && comps[idx] && val >= 1 && val <= 5) {
+            comps[idx].score = val;
+            updateParecerAvg();
+          }
+        }
+      });
+
+      document.querySelectorAll('.dec-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chosen = btn.dataset.dec;
+          document.querySelectorAll('.dec-btn').forEach(b => {
+            const active = b.dataset.dec === chosen;
+            b.setAttribute('aria-pressed', String(active));
+            b.className = active
+              ? 'dec-btn px-2.5 py-1.5 border border-ink bg-ink text-paper'
+              : 'dec-btn px-2.5 py-1.5 border notebook-rule bg-paper text-ink hover:border-rust';
+          });
+        });
+      });
+
+      const resumoEl = document.getElementById('parecerResumo');
+      const countEl = document.getElementById('parecerCount');
+      resumoEl.addEventListener('input', () => {
+        countEl.textContent = `${resumoEl.value.length}/160`;
+      });
+
+      updateParecerAvg();
+
+      const auditRows = [
+        { id: 'Analista A', base: 24, delta: +2 },
+        { id: 'Analista B', base: 20, delta: -1 },
+        { id: 'Analista C', base: 16, delta: 0 },
+        { id: 'Analista D', base: 14, delta: +1 },
+        { id: 'Analista E', base: 12, delta: -2 },
+        { id: 'Analista F', base: 10, delta: 0 }
+      ];
+
+      const auditBody = document.getElementById('auditTableBody');
+      let sumBase = 0, sumDelta = 0, sumFinal = 0;
+
+      auditRows.forEach(r => {
+        const finalVal = r.base + r.delta;
+        sumBase += r.base;
+        sumDelta += r.delta;
+        sumFinal += finalVal;
+        const deltaStr = r.delta > 0 ? `+${r.delta}` : String(r.delta);
+        const deltaCls = r.delta !== 0 ? 'text-rust font-semibold' : 'text-muted';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2 px-4">${r.id}</td>
+          <td class="py-2 px-4 text-right">${r.base}</td>
+          <td class="py-2 px-4 text-right ${deltaCls}">${deltaStr}</td>
+          <td class="py-2 px-4 text-right font-medium">${finalVal}</td>
+        `;
+        auditBody.appendChild(tr);
+      });
+
+      document.getElementById('auditFootBase').textContent = sumBase;
+      document.getElementById('auditFootDelta').textContent = sumDelta > 0 ? `+${sumDelta}` : String(sumDelta);
+      document.getElementById('auditFootFinal').textContent = sumFinal;
+      document.getElementById('auditAssignedTotal').textContent = sumFinal;
+      document.getElementById('auditDeltaBadge').textContent = `DELTA LÍQUIDO: ${sumDelta}`;
+
+      const pendingData = {
+        labels: ['Operação Alfa', 'Operação Beta', 'Operação Gama'],
+        ativas: [4, 2, 1],
+        encerradas: [2, 4, 3]
+      };
+      const totalAtivas = pendingData.ativas.reduce((a, b) => a + b, 0);
+      const totalEncerradas = pendingData.encerradas.reduce((a, b) => a + b, 0);
+      const totalPendencias = totalAtivas + totalEncerradas;
+      document.getElementById('pendingDemoTotal').textContent = totalPendencias;
+      document.getElementById('pendingCaption').textContent = `${totalPendencias} registros fictícios sem responsável: ${totalAtivas} ativas, ${totalEncerradas} encerradas.`;
+
+      const btnGov = document.getElementById('btnToggleGovernanceDrawer');
+      const govDrawer = document.getElementById('governanceDrawer');
+      if (btnGov && govDrawer) {
+        btnGov.addEventListener('click', () => {
+          const isHidden = govDrawer.classList.toggle('hidden');
+          btnGov.setAttribute('aria-expanded', String(!isHidden));
+          btnGov.textContent = isHidden ? 'Abrir gaveta de LGPD' : 'Fechar gaveta de LGPD';
+        });
+      }
+
+      // Controles do iframe isolado (Case 01)
+      const portalIframe = document.getElementById('portalIframe');
+      const btnFrameGestor = document.getElementById('btnFrameGestor');
+      const btnFrameSetor = document.getElementById('btnFrameSetor');
+      const linkFrameDirect = document.getElementById('linkFrameDirect');
+
+      function setFramePerfil(perfil) {
+        const url = `portal-demo.html?perfil=${perfil}`;
+        if (portalIframe) portalIframe.src = url;
+        if (linkFrameDirect) linkFrameDirect.href = url;
+        if (btnFrameGestor && btnFrameSetor) {
+          const isGestor = perfil === 'gestor';
+          btnFrameGestor.className = isGestor
+            ? 'px-2.5 py-1 border border-ink bg-ink text-paper'
+            : 'px-2.5 py-1 border notebook-rule bg-paper text-ink hover:border-rust';
+          btnFrameSetor.className = !isGestor
+            ? 'px-2.5 py-1 border border-ink bg-ink text-paper'
+            : 'px-2.5 py-1 border notebook-rule bg-paper text-ink hover:border-rust';
+        }
+      }
+
+      if (btnFrameGestor) btnFrameGestor.addEventListener('click', () => setFramePerfil('gestor'));
+      if (btnFrameSetor) btnFrameSetor.addEventListener('click', () => setFramePerfil('setor'));
+
+      function initCharts() {
+        if (typeof Chart === 'undefined') return;
+        const ruleColor = '#D4CFC3', inkColor = '#18181B', rustColor = '#A83F26', mutedColor = '#A1A1AA';
+
+        const pendingCanvas = document.getElementById('pendingCanvas');
+        if (pendingCanvas && !Chart.getChart(pendingCanvas)) {
+          new Chart(pendingCanvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: pendingData.labels,
+              datasets: [
+                { label: 'Ativas', data: pendingData.ativas, backgroundColor: rustColor },
+                { label: 'Encerradas', data: pendingData.encerradas, backgroundColor: mutedColor }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: false,
+              plugins: { legend: { labels: { color: inkColor, boxWidth: 10, font: { family: 'JetBrains Mono', size: 11 } } } },
+              scales: {
+                x: { stacked: true, grid: { display: false }, ticks: { color: inkColor, font: { family: 'JetBrains Mono', size: 11 } } },
+                y: { stacked: true, beginAtZero: true, grid: { color: ruleColor }, ticks: { color: inkColor, precision: 0, font: { family: 'JetBrains Mono', size: 11 } } }
+              }
+            }
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initCharts);
+      } else {
+        initCharts();
+      }
+
+      const navLinks = document.querySelectorAll('.nav-link');
+      const sections = Array.from(navLinks).map(a => document.getElementById(a.dataset.target)).filter(Boolean);
+      if ('IntersectionObserver' in window && sections.length) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              navLinks.forEach(link => {
+                const active = link.dataset.target === entry.target.id;
+                link.classList.toggle('text-rust', active);
+                link.classList.toggle('font-medium', active);
+              });
+            }
+          });
+        }, { rootMargin: '-20% 0px -65% 0px' });
+        sections.forEach(sec => observer.observe(sec));
+      }
+    })();
+  </script>
+</body>
+</html>
+''')
+
+# Verify the file exists and check iframe controls
+with open("index-v3.html", "r", encoding="utf-8") as f:
+    content = f.read()
+assert "btnFrameGestor" in content and "portalIframe" in content
+assert "portalCanvas" not in content
+print("Ready:", filename, "size:", len(content))
